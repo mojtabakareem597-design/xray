@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>اختيار الطلاب العشوائي</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Cairo', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f8f9ff 0%, #e6e8ff 50%, #d4d7ff 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            color: #6b46c1;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            .header h1 {
+                font-size: 2rem;
+            }
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(107, 70, 193, 0.15);
+            border: 1px solid rgba(139, 92, 246, 0.2);
+        }
+
+        .card-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-label {
+            display: block;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #4a5568;
+            margin-bottom: 8px;
+        }
+
+        .textarea-input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 1rem;
+            resize: none;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        .textarea-input:focus {
+            outline: none;
+            border-color: #8b5cf6;
+            box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.1);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 15px 25px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #8b5cf6 0%, #a855f7 100%);
+            color: white;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(139, 92, 246, 0.4);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%);
+            color: white;
+            font-size: 1.1rem;
+            padding: 20px;
+        }
+
+        .btn-success:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(124, 58, 237, 0.4);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #f56565 0%, #e53e3e 100%);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(245, 101, 101, 0.3);
+        }
+
+        .btn:disabled {
+            background: #a0aec0;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .students-list {
+            max-height: 250px;
+            overflow-y: auto;
+            margin-top: 20px;
+        }
+
+        .students-list::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .students-list::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 3px;
+        }
+
+        .students-list::-webkit-scrollbar-thumb {
+            background: #cbd5e0;
+            border-radius: 3px;
+        }
+
+        .student-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 100%);
+            border: 1px solid #c4b5fd;
+            border-radius: 10px;
+            padding: 12px 15px;
+            margin-bottom: 8px;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        .student-name {
+            color: #2d3748;
+            font-weight: 500;
+        }
+
+        .remove-btn {
+            background: none;
+            border: none;
+            color: #f56565;
+            font-size: 1.2rem;
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 50%;
+            transition: all 0.2s ease;
+        }
+
+        .remove-btn:hover {
+            background: #fed7d7;
+            transform: scale(1.1);
+        }
+
+        .result-area {
+            background: linear-gradient(135deg, #faf5ff 0%, #f3e8ff 100%);
+            border-radius: 15px;
+            padding: 40px 20px;
+            text-align: center;
+            min-height: 200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 25px;
+            border: 2px solid #c4b5fd;
+        }
+
+        .result-content {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        .result-emoji {
+            font-size: 4rem;
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        .result-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #6b46c1;
+            margin-bottom: 10px;
+        }
+
+        .result-name {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: #2d3748;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+        }
+
+        .result-placeholder {
+            color: #718096;
+            font-size: 1.1rem;
+        }
+
+        .stats-card {
+            background: #f7fafc;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 20px;
+        }
+
+        .stats-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: #4a5568;
+            font-size: 0.95rem;
+        }
+
+        .stats-value {
+            font-weight: 600;
+            color: #2d3748;
+        }
+
+        .empty-message {
+            text-align: center;
+            color: #718096;
+            padding: 30px 20px;
+            font-style: italic;
+        }
+
+        .footer-actions {
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        .selected-name {
+            animation: bounce 0.8s ease-in-out;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {
+                transform: translateY(0);
+            }
+            40% {
+                transform: translateY(-15px);
+            }
+            60% {
+                transform: translateY(-8px);
+            }
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(139, 92, 246, 0.7);
+            }
+            70% {
+                box-shadow: 0 0 0 10px rgba(139, 92, 246, 0);
+            }
+            100% {
+                box-shadow: 0 0 0 0 rgba(139, 92, 246, 0);
+            }
+        }
+
+        /* تصميم الشاشة الكاملة */
+        #fullScreenOverlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #8b5cf6 0%, #a855f7 100%);
+            z-index: 10000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transform: scale(0.8);
+            transition: all 0.5s ease;
+        }
+
+        #fullScreenOverlay.show {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        #fullScreenOverlay.hide {
+            opacity: 0;
+            transform: scale(1.2);
+        }
+
+        .fullscreen-content {
+            text-align: center;
+            color: white;
+            max-width: 90%;
+        }
+
+        .countdown-circle {
+            width: 200px;
+            height: 200px;
+            border: 8px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 40px;
+            animation: rotate 2s linear infinite;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .countdown-text {
+            font-size: 4rem;
+            animation: bounce 1s ease-in-out infinite;
+        }
+
+        .selection-text {
+            font-size: 2.5rem;
+            font-weight: 600;
+            margin-bottom: 30px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .student-display {
+            min-height: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .temp-name {
+            font-size: 3rem;
+            font-weight: 700;
+            opacity: 0.8;
+            animation: fadeInOut 0.3s ease-in-out;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .final-name {
+            font-size: 4.5rem;
+            font-weight: 900;
+            animation: finalReveal 1s ease-out;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.4);
+            background: linear-gradient(45deg, #fff, #f0f8ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        #fullScreenOverlay.final-reveal {
+            background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%);
+        }
+
+        #fullScreenOverlay.final-reveal .countdown-circle {
+            border-color: rgba(255, 255, 255, 0.5);
+            animation: finalPulse 2s ease-in-out infinite;
+        }
+
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            animation: confettiFall 3s linear infinite;
+        }
+
+        @keyframes rotate {
+            from {
+                transform: rotate(0deg);
+            }
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        @keyframes fadeInOut {
+            0% {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+            50% {
+                opacity: 1;
+                transform: scale(1);
+            }
+            100% {
+                opacity: 0.8;
+                transform: scale(0.9);
+            }
+        }
+
+        @keyframes finalReveal {
+            0% {
+                opacity: 0;
+                transform: scale(0.5) rotateY(180deg);
+            }
+            50% {
+                opacity: 1;
+                transform: scale(1.2) rotateY(0deg);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1) rotateY(0deg);
+            }
+        }
+
+        @keyframes finalPulse {
+            0%, 100% {
+                transform: scale(1);
+                box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.7);
+            }
+            50% {
+                transform: scale(1.1);
+                box-shadow: 0 0 0 20px rgba(255, 255, 255, 0);
+            }
+        }
+
+        @keyframes confettiFall {
+            0% {
+                transform: translateY(-100vh) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .countdown-circle {
+                width: 150px;
+                height: 150px;
+            }
+            
+            .countdown-text {
+                font-size: 3rem;
+            }
+            
+            .selection-text {
+                font-size: 1.8rem;
+            }
+            
+            .temp-name {
+                font-size: 2rem;
+            }
+            
+            .final-name {
+                font-size: 3rem;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-full bg-gradient-to-br from-blue-50 to-indigo-100">
+    <div class="container">
+        <!-- العنوان الرئيسي -->
+        <div class="header">
+            <h1>🎲 اختيار الطلاب العشوائي</h1>
+            <p>أضف أسماء الطلاب واختر واحداً منهم بشكل عشوائي</p>
+        </div>
+
+        <div class="main-grid">
+            <!-- قسم إضافة الطلاب -->
+            <div class="card">
+                <h2 class="card-title">
+                    📝 إضافة الطلاب
+                </h2>
+                
+                <div class="input-group">
+                    <label for="studentsInput" class="input-label">
+                        أسماء الطلاب (كل اسم في سطر منفصل)
+                    </label>
+                    <textarea 
+                        id="studentsInput" 
+                        rows="8"
+                        placeholder="أحمد محمد&#10;فاطمة علي&#10;خالد سعد&#10;مريم أحمد&#10;&#10;أدخل كل اسم في سطر منفصل..."
+                        class="textarea-input"
+                    ></textarea>
+                </div>
+                
+                <button onclick="addAllStudents()" class="btn btn-primary">
+                    ➕ إضافة جميع الطلاب
+                </button>
+
+                <!-- قائمة الطلاب -->
+                <div>
+                    <h3 class="card-title" style="margin-bottom: 10px; margin-top: 25px; font-size: 1.2rem;">قائمة الطلاب:</h3>
+                    <div id="studentsList" class="students-list">
+                        <!-- سيتم إضافة الطلاب هنا -->
+                    </div>
+                    <div id="emptyMessage" class="empty-message">
+                        لا يوجد طلاب بعد. أضف بعض الأسماء للبدء! ✨
+                    </div>
+                </div>
+            </div>
+
+            <!-- قسم الاختيار العشوائي -->
+            <div class="card">
+                <h2 class="card-title">
+                    🎯 الاختيار العشوائي
+                </h2>
+
+                <!-- منطقة عرض النتيجة -->
+                <div class="result-area">
+                    <div id="selectedResult" class="result-content">
+                        <span class="result-emoji">🤔</span>
+                        <p class="result-placeholder">اضغط على زر الاختيار لتحديد طالب</p>
+                    </div>
+                </div>
+
+                <!-- زر الاختيار العشوائي -->
+                <button 
+                    id="randomButton"
+                    onclick="selectRandomStudent()" 
+                    disabled
+                    class="btn btn-success"
+                >
+                    🎲 اختيار عشوائي
+                </button>
+
+                <!-- إحصائيات -->
+                <div class="stats-card">
+                    <div class="stats-row">
+                        <span>عدد الطلاب:</span>
+                        <span id="studentCount" class="stats-value">0</span>
+                    </div>
+                    <div class="stats-row">
+                        <span>المتبقي للاختيار:</span>
+                        <span id="availableCount" class="stats-value">0</span>
+                    </div>
+                    <div class="stats-row">
+                        <span>تم اختيارهم:</span>
+                        <span id="selectedCount" class="stats-value">0</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- أزرار التحكم -->
+        <div class="footer-actions">
+            <button onclick="resetSelectedStudents()" class="btn btn-primary" style="width: auto; padding: 12px 30px; margin-left: 15px;">
+                🔄 إعادة تعيين الاختيارات
+            </button>
+            <button onclick="clearAllStudents()" class="btn btn-danger" style="width: auto; padding: 12px 30px;">
+                🗑️ مسح جميع الطلاب
+            </button>
+        </div>
+    </div>
+
+    <script>
+        let students = [];
+        let selectedStudents = [];
+
+        function addAllStudents() {
+            const textarea = document.getElementById('studentsInput');
+            const inputText = textarea.value.trim();
+            
+            if (inputText === '') {
+                alert('يرجى إدخال أسماء الطلاب');
+                return;
+            }
+            
+            // تقسيم النص إلى أسطر وتنظيف الأسماء
+            const newNames = inputText
+                .split('\n')
+                .map(name => name.trim())
+                .filter(name => name !== '');
+            
+            if (newNames.length === 0) {
+                alert('يرجى إدخال أسماء صحيحة');
+                return;
+            }
+            
+            let addedCount = 0;
+            let duplicateCount = 0;
+            
+            newNames.forEach(name => {
+                if (!students.includes(name)) {
+                    students.push(name);
+                    addedCount++;
+                } else {
+                    duplicateCount++;
+                }
+            });
+            
+            textarea.value = '';
+            updateStudentsList();
+            updateUI();
+            
+            // عرض رسالة النتيجة
+            let message = `تم إضافة ${addedCount} طالب بنجاح`;
+            if (duplicateCount > 0) {
+                message += `\n(تم تجاهل ${duplicateCount} اسم مكرر)`;
+            }
+            alert(message);
+        }
+
+        function removeStudent(name) {
+            students = students.filter(student => student !== name);
+            updateStudentsList();
+            updateUI();
+        }
+
+        function updateStudentsList() {
+            const listContainer = document.getElementById('studentsList');
+            const emptyMessage = document.getElementById('emptyMessage');
+            
+            if (students.length === 0) {
+                listContainer.innerHTML = '';
+                emptyMessage.style.display = 'block';
+            } else {
+                emptyMessage.style.display = 'none';
+                listContainer.innerHTML = students.map((student, index) => `
+                    <div class="student-item" style="animation-delay: ${index * 0.1}s">
+                        <span class="student-name">${student}</span>
+                        <button 
+                            onclick="removeStudent('${student}')" 
+                            class="remove-btn"
+                            title="حذف الطالب"
+                        >
+                            ✕
+                        </button>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function updateUI() {
+            const randomButton = document.getElementById('randomButton');
+            const studentCount = document.getElementById('studentCount');
+            const availableCount = document.getElementById('availableCount');
+            const selectedCount = document.getElementById('selectedCount');
+            
+            const availableStudents = students.filter(student => !selectedStudents.includes(student));
+            
+            studentCount.textContent = students.length;
+            availableCount.textContent = availableStudents.length;
+            selectedCount.textContent = selectedStudents.length;
+            
+            randomButton.disabled = availableStudents.length === 0;
+            
+            if (availableStudents.length === 0 && students.length > 0) {
+                randomButton.innerHTML = '🔄 إعادة تعيين القائمة';
+            } else {
+                randomButton.innerHTML = '🎲 اختيار عشوائي';
+            }
+        }
+
+        function selectRandomStudent() {
+            // التحقق من وجود طلاب متاحين للاختيار
+            const availableStudents = students.filter(student => !selectedStudents.includes(student));
+            
+            if (availableStudents.length === 0) {
+                if (students.length === 0) {
+                    return;
+                } else {
+                    // إذا تم اختيار جميع الطلاب، اعرض رسالة
+                    alert('تم اختيار جميع الطلاب! سيتم إعادة تعيين القائمة.');
+                    selectedStudents = [];
+                    updateUI();
+                    return;
+                }
+            }
+            
+            const randomButton = document.getElementById('randomButton');
+            randomButton.disabled = true;
+            randomButton.innerHTML = '🔄 جاري الاختيار...';
+            
+            // إنشاء شاشة كاملة للعرض
+            createFullScreenOverlay();
+            
+            // إضافة تأثير التشويق
+            let counter = 0;
+            const maxCounter = 15;
+            const interval = setInterval(() => {
+                const randomIndex = Math.floor(Math.random() * availableStudents.length);
+                const tempStudent = availableStudents[randomIndex];
+                
+                updateFullScreenDisplay(tempStudent, false);
+                
+                counter++;
+                if (counter >= maxCounter) {
+                    clearInterval(interval);
+                    
+                    // الاختيار النهائي من الطلاب المتاحين فقط
+                    const finalIndex = Math.floor(Math.random() * availableStudents.length);
+                    const selectedStudent = availableStudents[finalIndex];
+                    
+                    // إضافة الطالب المختار إلى قائمة المختارين
+                    selectedStudents.push(selectedStudent);
+                    
+                    // عرض النتيجة النهائية
+                    setTimeout(() => {
+                        updateFullScreenDisplay(selectedStudent, true);
+                        
+                        // إخفاء الشاشة الكاملة بعد 4 ثواني
+                        setTimeout(() => {
+                            hideFullScreenOverlay();
+                            
+                            // تحديث منطقة النتيجة العادية
+                            const resultContainer = document.getElementById('selectedResult');
+                            resultContainer.innerHTML = `
+                                <div class="selected-name">
+                                    <span class="result-emoji">🎉</span>
+                                    <p class="result-title">الطالب المختار:</p>
+                                    <p class="result-name">${selectedStudent}</p>
+                                </div>
+                            `;
+                            
+                            updateUI();
+                            randomButton.classList.add('pulse');
+                            setTimeout(() => randomButton.classList.remove('pulse'), 2000);
+                        }, 4000);
+                    }, 500);
+                }
+            }, 120);
+        }
+
+        function createFullScreenOverlay() {
+            const overlay = document.createElement('div');
+            overlay.id = 'fullScreenOverlay';
+            overlay.innerHTML = `
+                <div class="fullscreen-content">
+                    <div class="countdown-circle">
+                        <div class="countdown-text">🎲</div>
+                    </div>
+                    <div class="selection-text">جاري الاختيار...</div>
+                    <div class="student-display"></div>
+                </div>
+            `;
+            document.body.appendChild(overlay);
+            
+            // تأثير الظهور
+            setTimeout(() => {
+                overlay.classList.add('show');
+            }, 10);
+        }
+
+        function updateFullScreenDisplay(studentName, isFinal) {
+            const overlay = document.getElementById('fullScreenOverlay');
+            if (!overlay) return;
+            
+            const countdownText = overlay.querySelector('.countdown-text');
+            const selectionText = overlay.querySelector('.selection-text');
+            const studentDisplay = overlay.querySelector('.student-display');
+            
+            if (isFinal) {
+                countdownText.textContent = '🎉';
+                selectionText.textContent = 'الطالب المختار هو...';
+                studentDisplay.innerHTML = `<div class="final-name">${studentName}</div>`;
+                overlay.classList.add('final-reveal');
+                
+                // إضافة كونفيتي
+                createConfetti();
+            } else {
+                countdownText.textContent = '🎲';
+                selectionText.textContent = 'جاري الاختيار...';
+                studentDisplay.innerHTML = `<div class="temp-name">${studentName}</div>`;
+            }
+        }
+
+        function hideFullScreenOverlay() {
+            const overlay = document.getElementById('fullScreenOverlay');
+            if (overlay) {
+                overlay.classList.add('hide');
+                setTimeout(() => {
+                    overlay.remove();
+                }, 500);
+            }
+        }
+
+        function createConfetti() {
+            const colors = ['#ff6b6b', '#4ecdc4', '#45b7d1', '#96ceb4', '#feca57', '#ff9ff3', '#54a0ff'];
+            
+            for (let i = 0; i < 50; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti';
+                    confetti.style.left = Math.random() * 100 + '%';
+                    confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                    confetti.style.animationDelay = Math.random() * 2 + 's';
+                    document.getElementById('fullScreenOverlay').appendChild(confetti);
+                    
+                    setTimeout(() => confetti.remove(), 3000);
+                }, i * 50);
+            }
+        }
+
+        function clearAllStudents() {
+            if (students.length === 0) return;
+            
+            if (confirm('هل أنت متأكد من حذف جميع الطلاب؟')) {
+                students = [];
+                selectedStudents = [];
+                updateStudentsList();
+                updateUI();
+                
+                const resultContainer = document.getElementById('selectedResult');
+                resultContainer.innerHTML = `
+                    <div class="result-content">
+                        <span class="result-emoji">🤔</span>
+                        <p class="result-placeholder">اضغط على زر الاختيار لتحديد طالب</p>
+                    </div>
+                `;
+                
+                // إضافة تأثير بصري للمسح
+                const studentsListContainer = document.getElementById('studentsList');
+                studentsListContainer.style.opacity = '0.5';
+                setTimeout(() => {
+                    studentsListContainer.style.opacity = '1';
+                }, 300);
+            }
+        }
+
+        function resetSelectedStudents() {
+            if (selectedStudents.length === 0) {
+                alert('لا يوجد طلاب مختارين لإعادة تعيينهم');
+                return;
+            }
+            
+            if (confirm('هل تريد إعادة تعيين قائمة الطلاب المختارين؟ سيتمكن جميع الطلاب من الاختيار مرة أخرى.')) {
+                selectedStudents = [];
+                updateUI();
+                alert('تم إعادة تعيين القائمة بنجاح! يمكن الآن اختيار جميع الطلاب مرة أخرى.');
+            }
+        }
+
+        // حفظ البيانات محلياً
+        function saveToLocalStorage() {
+            localStorage.setItem('studentsList', JSON.stringify(students));
+            localStorage.setItem('selectedStudentsList', JSON.stringify(selectedStudents));
+        }
+
+        function loadFromLocalStorage() {
+            const savedStudents = localStorage.getItem('studentsList');
+            const savedSelected = localStorage.getItem('selectedStudentsList');
+            
+            if (savedStudents) {
+                students = JSON.parse(savedStudents);
+                updateStudentsList();
+            }
+            
+            if (savedSelected) {
+                selectedStudents = JSON.parse(savedSelected);
+            }
+            
+            updateUI();
+        }
+
+        // تحديث الحفظ المحلي عند كل تغيير
+        function updateStudentsListWithSave() {
+            updateStudentsList();
+            saveToLocalStorage();
+        }
+
+        // إضافة الطلاب عند الضغط على Ctrl+Enter
+        document.getElementById('studentsInput').addEventListener('keydown', function(e) {
+            if (e.ctrlKey && e.key === 'Enter') {
+                addAllStudents();
+            }
+        });
+
+        // إضافة تأثيرات صوتية بصرية
+        function addVisualFeedback(element, type = 'success') {
+            element.style.transform = 'scale(0.95)';
+            setTimeout(() => {
+                element.style.transform = 'scale(1)';
+            }, 150);
+        }
+
+        // تحسين وظيفة إضافة الطلاب
+        const originalAddAllStudents = addAllStudents;
+        addAllStudents = function() {
+            const button = event.target;
+            addVisualFeedback(button);
+            originalAddAllStudents();
+            updateStudentsListWithSave();
+        };
+
+        // تحسين وظيفة حذف طالب
+        const originalRemoveStudent = removeStudent;
+        removeStudent = function(name) {
+            originalRemoveStudent(name);
+            updateStudentsListWithSave();
+        };
+
+        // تحسين وظيفة مسح الكل
+        const originalClearAllStudents = clearAllStudents;
+        clearAllStudents = function() {
+            originalClearAllStudents();
+            saveToLocalStorage();
+        };
+
+        // تحميل البيانات عند بدء التشغيل
+        window.addEventListener('load', function() {
+            loadFromLocalStorage();
+            
+            // إضافة رسالة ترحيب
+            setTimeout(() => {
+                if (students.length === 0) {
+                    const textarea = document.getElementById('studentsInput');
+                    textarea.style.borderColor = '#667eea';
+                    setTimeout(() => {
+                        textarea.style.borderColor = '#e2e8f0';
+                    }, 2000);
+                }
+            }, 1000);
+        });
+
+        // تحديث الواجهة عند التحميل
+        updateUI();
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'98d92d0652a93dbe',t:'MTc2MDI5OTE0Ny4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
